@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI HR AGENT HUB • 5 TẦNG • 15 PHÒNG BAN</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+        <link rel="stylesheet" href="css/style.css">
+
+</head>
+<body class="studio-mode">
+
+    <!-- 3D WebGL Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- 2D Floating Labels & Staff/VIP/Tea-Stall Bubbles -->
+    <div id="labels-container"></div>
+
+    <!-- NÚT KHÔI PHỤC NHANH KHI ĐANG ẨN GIAO DIỆN (PHÍM H) -->
+    <button id="btn-restore-ui" class="hidden fixed top-3 right-3 z-50 px-3 py-1.5 rounded-full bg-stone-900/90 text-amber-200 border border-amber-400/50 text-xs font-extrabold shadow-lg hover:bg-teal-700 transition">
+        Hiện Giao Diện (Phím H)
+    </button>
+
+    <!-- TOP HEADER BANNER & THANH CÔNG CỤ THUYẾT TRÌNH NHANH -->
+    <header id="main-header" class="hud-chrome fixed top-2 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none w-[96%] max-w-4xl">
+        <div class="top-banner px-4 py-1.5 sm:px-6 sm:py-1.5 rounded-full flex items-center justify-center gap-2 text-center pointer-events-auto">
+            <span class="w-2 h-2 rounded-full bg-amber-300 live-dot"></span>
+            <h1 class="text-amber-200 font-black text-[11px] sm:text-sm md:text-base tracking-wider uppercase">
+                AI HR AGENT HUB • 5 TẦNG • 15 PHÒNG BAN
+            </h1>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+        </div>
+
+        <div class="mt-1.5 flex flex-wrap items-center justify-center gap-1.5 pointer-events-auto">
+            <div class="px-3 py-0.5 rounded-full bg-stone-900/90 border border-amber-400/40 flex items-center gap-1.5">
+                <span id="sim-mode-indicator" class="text-[9.5px] sm:text-[10.5px] font-bold tracking-wide text-amber-200">
+                    ● Phố Việt Nam • Trà Đá Bà Ba &amp; Văn Phòng AI HR (5 Nam • 5 Nữ)
+                </span>
+            </div>
+
+            <!-- Nút Bảng Công & Lương (Quản lý nhân viên & Gọi chấm công lại) -->
+            <button id="top-payroll-modal-btn" class="px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[10px] sm:text-[11px] flex items-center gap-1.5 shadow-lg border border-emerald-200/60 hover:scale-105 transition">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/></svg>
+                <span>Bảng Công &amp; Lương</span>
+            </button>
+
+            <!-- Nút Tan Làm (Xếp hàng chấm công FaceID ra về) -->
+            <button id="top-checkout-btn" class="px-3 py-1 rounded-full bg-orange-600 hover:bg-orange-500 text-white font-black text-[10px] sm:text-[11px] flex items-center gap-1.5 shadow-lg border border-orange-200/60 hover:scale-105 transition">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <span>Tan Làm (Chấm Công Về)</span>
+            </button>
+
+            <!-- Nút Thuyết Trình Tự Động (Auto Tour) -->
+            <button id="top-autotour-btn" class="px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-black text-[10px] sm:text-[11px] flex items-center gap-1.5 shadow-lg border border-indigo-200/60 hover:scale-105 transition">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span>Thuyết Trình (Auto Tour)</span>
+            </button>
+
+            <!-- Nút Đón Khách Doanh Nghiệp (VIP) -->
+            <button id="top-vip-launch-btn" class="vip-cta-btn px-3 py-1 rounded-full text-white font-black text-[10px] sm:text-[11px] flex items-center gap-1.5 shadow-lg border border-amber-200/70 hover:scale-105 transition">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <span>Đón Khách VIP</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ROOM INSPECTION BAR -->
+    <div id="room-inspect-bar" class="hidden fixed top-2.5 left-1/2 -translate-x-1/2 z-30 glass-panel rounded-2xl p-2 border-2 border-teal-600 shadow-2xl w-[96%] max-w-4xl flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+            <button id="btn-exit-inspect" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center gap-1.5 shadow transition shrink-0">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                <span>Toàn Tòa Nhà (ESC)</span>
+            </button>
+            <div class="flex flex-col">
+                <span id="inspect-room-badge" class="text-[10px] font-extrabold uppercase tracking-wider text-teal-700">TẦNG 1 • P101</span>
+                <span id="inspect-room-name" class="text-xs sm:text-sm font-extrabold truncate max-w-[190px] sm:max-w-[270px]">Sảnh Lễ Tân &amp; Tiếp Đón VIP</span>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-toggle-diorama" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 bg-amber-500 text-slate-950 shadow transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                <span id="diorama-btn-label">Chỉ Hiện 1 Phòng</span>
+            </button>
+            <button data-angle="overview" class="cam-angle-btn active px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-teal-600 text-white transition">Toàn Cảnh Phòng</button>
+            <button data-angle="closeup" class="cam-angle-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-amber-900/10 hover:bg-teal-600 hover:text-white transition">Cận Cảnh Thiết Bị</button>
+            <button data-angle="top" class="cam-angle-btn px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-amber-900/10 hover:bg-emerald-600 hover:text-white transition">Từ Trên Xuống</button>
+            <div class="flex items-center gap-1">
+                <button id="inspect-prev-btn" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-amber-900/10 hover:bg-amber-900/20 transition">&larr; Trước</button>
+                <button id="inspect-next-btn" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-amber-900/10 hover:bg-amber-900/20 transition">Sau &rarr;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LEFT COMMAND SIDEBAR -->
+    <aside class="hud-chrome fixed top-20 sm:top-3 left-2.5 sm:left-3.5 z-20 flex flex-col gap-2 w-[274px] sm:w-[318px] max-h-[calc(100vh-88px)] pointer-events-none">
+        <div class="glass-panel rounded-2xl p-2.5 pointer-events-auto">
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-600 live-dot"></span>
+                    <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-teal-800 dark:text-teal-300">Điều Hành Nhân Sự 3D</span>
+                </div>
+                <span id="elevator-status-badge" class="text-[9.5px] font-mono-tech px-2 py-0.5 rounded-full bg-teal-600/15 text-teal-800 dark:text-teal-200 border border-teal-600/30 font-bold">
+                    Thang máy: T1 (Chờ)
+                </span>
+            </div>
+
+            <!-- KHU VỰC KỊCH BẢN VẬN HÀNH & CHẤM CÔNG -->
+            <div class="p-2 rounded-xl bg-amber-500/15 border border-amber-600/35 mb-2 space-y-1.5">
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button id="sidebar-checkout-btn" class="py-1.5 px-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-extrabold text-[11px] flex items-center justify-center gap-1 shadow transition">
+                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        <span>Tan Làm</span>
+                    </button>
+                    <button id="sidebar-newshift-btn" class="py-1.5 px-2 rounded-xl bg-teal-700 hover:bg-teal-600 text-white font-extrabold text-[11px] flex items-center justify-center gap-1 shadow transition">
+                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                        <span>Bắt Đầu Ca</span>
+                    </button>
+                </div>
+
+                <button id="sidebar-payroll-btn" class="w-full py-1.5 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[11px] flex items-center justify-center gap-1.5 shadow transition">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/></svg>
+                    <span>Quản Lý Công, Lương &amp; Chấm Lại</span>
+                </button>
+
+                <div class="pt-1 border-t border-amber-600/25">
+                    <select id="vip-guest-select" class="w-full px-2 py-1 rounded-lg text-[10.5px] font-bold bg-amber-50 dark:bg-slate-900 border border-amber-600/40 text-slate-900 dark:text-amber-100 focus:outline-none mb-1">
+                        <option value="0">VIP 1: Ông Trần Minh Quân — CEO Logistics (350 NV)</option>
+                        <option value="1">VIP 2: Bà Lê Thanh Hà — GĐ Chuỗi Bán Lẻ (600 NV)</option>
+                        <option value="2">VIP 3: Ông Phạm Quốc Bảo — Chủ DN Sản Xuất (480 NV)</option>
+                    </select>
+                    <button id="sidebar-vip-launch-btn" class="vip-cta-btn w-full py-1.5 px-2.5 rounded-xl text-white font-black text-[11px] flex items-center justify-center gap-1.5 shadow hover:brightness-110 transition">
+                        <span>Đón Khách Doanh Nghiệp (7 Bước)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Nút bật/tắt cửa sổ Chat AI HR Agent -->
+            <button id="btn-toggle-chat" class="w-full py-1.5 px-3 rounded-xl bg-gradient-to-r from-teal-600 via-cyan-600 to-blue-600 hover:brightness-110 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow transition">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>Trợ Lý AI HR Agent (Chat + 3D)</span>
+            </button>
+
+            <!-- 3 Tab chính -->
+            <div class="grid grid-cols-3 gap-1 mt-2 p-1 rounded-xl bg-amber-900/10">
+                <button data-lefttab="staff" class="left-tab-btn active py-1.5 px-1 rounded-lg text-[10px] font-extrabold bg-teal-600 text-white shadow transition">
+                    Nhân Sự (10)
+                </button>
+                <button data-lefttab="incidents" class="left-tab-btn py-1.5 px-1 rounded-lg text-[10px] font-bold hover:bg-amber-900/15 transition">
+                    Sự Cố (4)
+                </button>
+                <button data-lefttab="rooms" class="left-tab-btn py-1.5 px-1 rounded-lg text-[10px] font-bold hover:bg-amber-900/15 transition">
+                    15 Phòng
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB 1: DANH SÁCH 10 NHÂN SỰ (5 NAM - 5 NỮ) -->
+        <div id="tab-panel-staff" class="glass-panel rounded-2xl p-2.5 overflow-y-auto pointer-events-auto flex-1">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-75 mb-1.5 flex items-center justify-between">
+                <span>Bấm chọn để xem công/lương &amp; lệnh</span>
+                <span class="text-teal-700 dark:text-teal-300 font-bold">5 Nam • 5 Nữ</span>
+            </div>
+            <div id="staff-control-list" class="space-y-1.5"></div>
+        </div>
+
+        <!-- TAB 2: 4 KỊCH BẢN MÔ PHỎNG SỰ CỐ NỘI BỘ -->
+        <div id="tab-panel-incidents" class="hidden glass-panel rounded-2xl p-2.5 overflow-y-auto pointer-events-auto flex-1">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-75 mb-1.5 flex items-center justify-between">
+                <span>Mô Phỏng Sự Cố Vận Hành</span>
+                <span class="text-amber-700 dark:text-amber-300 font-bold">4 Kịch Bản</span>
+            </div>
+            <div id="incident-list" class="space-y-2"></div>
+        </div>
+
+        <!-- TAB 3: SƠ ĐỒ 5 TẦNG • 15 PHÒNG BAN -->
+        <div id="tab-panel-rooms" class="hidden glass-panel rounded-2xl p-2.5 overflow-y-auto pointer-events-auto flex-1">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-75 mb-1.5">
+                Sơ Đồ 5 Tầng • 15 Phòng Ban
+            </div>
+            <div id="directory-list" class="space-y-2.5 text-[11px]"></div>
+        </div>
+    </aside>
+
+    <!-- BẢNG THEO DÕI TAN LÀM (XẾP HÀNG CHẤM CÔNG RA VỀ) -->
+    <div id="checkout-tracker-panel" class="hidden fixed bottom-14 right-2.5 sm:right-3.5 z-30 glass-panel rounded-2xl p-3.5 w-[330px] sm:w-[395px] border-2 border-orange-500 shadow-2xl">
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-amber-900/20">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-orange-500 live-dot shrink-0"></span>
+                <span class="text-xs sm:text-sm font-black text-orange-700 dark:text-orange-300 truncate">17:30 • Xếp Hàng Chấm Công Tan Làm</span>
+            </div>
+            <button id="btn-end-checkout-reset" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-[10px] font-extrabold transition shrink-0">
+                Bắt Đầu Ca Mới
+            </button>
+        </div>
+        <div class="mt-2 flex items-center justify-between text-[10.5px] font-bold">
+            <span id="checkout-status-text">Nhân viên các tầng đang xuống T1 xếp hàng...</span>
+            <span id="checkout-count-badge" class="font-mono-tech text-emerald-700 dark:text-emerald-300 font-extrabold">0/10 Đã về</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-amber-900/15 overflow-hidden mt-1.5">
+            <div id="checkout-progress-bar" class="h-full bg-gradient-to-r from-orange-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div id="checkout-log-list" class="mt-2.5 space-y-1 text-[10.5px] max-h-40 overflow-y-auto pr-0.5"></div>
+    </div>
+
+    <!-- KHUNG PHỤ ĐỀ THUYẾT TRÌNH TỰ ĐỘNG (AUTO TOUR) -->
+    <div id="autotour-caption-panel" class="hidden fixed bottom-14 left-1/2 -translate-x-1/2 z-30 glass-panel rounded-2xl p-3.5 w-[94vw] max-w-2xl border-2 border-indigo-500 shadow-2xl">
+        <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-indigo-500/25">
+            <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-black uppercase tracking-wider" id="autotour-step-badge">Điểm Nhấn 1/6</span>
+                <span class="text-xs sm:text-sm font-black text-indigo-800 dark:text-indigo-200" id="autotour-title">Tổng Quan Tòa Nhà AI HR Agent Hub</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button id="autotour-next-btn" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-extrabold transition">Tiếp &rarr;</button>
+                <button id="autotour-stop-btn" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-extrabold transition">Dừng Tour</button>
+            </div>
+        </div>
+        <p id="autotour-script" class="mt-2 text-xs sm:text-[13px] font-medium leading-relaxed text-slate-800 dark:text-slate-100">
+            Lời dẫn thuyết trình sẽ hiển thị tại đây...
+        </p>
+    </div>
+
+    <!-- BẢNG TIẾN TRÌNH QUY TRÌNH KHÁCH HÀNG VIP (7 BƯỚC) -->
+    <div id="vip-workflow-panel" class="hidden fixed bottom-14 right-2.5 sm:right-3.5 z-30 glass-panel rounded-2xl p-3.5 w-[335px] sm:w-[410px] border-2 border-amber-500 shadow-2xl">
+        <div class="flex items-start justify-between gap-2 pb-2 border-b border-amber-900/20">
+            <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 live-dot shrink-0"></span>
+                    <span id="vip-panel-guest-name" class="text-xs sm:text-sm font-black text-amber-700 dark:text-amber-300 truncate">Ông Trần Minh Quân • CEO Logistics</span>
+                </div>
+                <div id="vip-panel-guest-need" class="text-[10.5px] opacity-85 font-medium truncate mt-0.5">Nhu cầu: Chấm công FaceID &amp; Tính lương OT 350 NV</div>
+            </div>
+            <button id="vip-stop-btn" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-extrabold transition shrink-0">
+                Kết thúc / Reset
+            </button>
+        </div>
+
+        <div class="mt-2">
+            <div class="flex items-center justify-between text-[10px] font-bold mb-1">
+                <span id="vip-step-status-label" class="text-teal-800 dark:text-teal-300">Đang thực hiện Bước 1/7</span>
+                <span id="vip-progress-pct" class="font-mono-tech text-amber-700 dark:text-amber-300 font-extrabold">14%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-amber-900/15 overflow-hidden">
+                <div id="vip-progress-bar" class="h-full bg-gradient-to-r from-amber-500 via-teal-500 to-emerald-500 transition-all duration-300" style="width: 14%"></div>
+            </div>
+        </div>
+
+        <div id="vip-steps-list" class="mt-2.5 space-y-1.5 text-[11px] max-h-48 overflow-y-auto pr-0.5"></div>
+
+        <div id="vip-summary-card" class="hidden mt-2.5 p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-600/45 text-[11px]">
+            <div class="font-black text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5 mb-1">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <span>HOÀN TẤT QUY TRÌNH ĐÓN TIẾP &amp; TRIỂN KHAI</span>
+            </div>
+            <div id="vip-summary-content" class="space-y-1 text-[10.5px] leading-relaxed"></div>
+        </div>
+
+        <div class="mt-2.5 pt-2 border-t border-amber-900/20 flex items-center justify-between gap-1.5">
+            <button id="vip-next-step-btn" class="px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-[10.5px] font-extrabold transition">
+                Chuyển Bước Tiếp &rarr;
+            </button>
+            <span class="text-[10px] opacity-75 font-semibold">Tự động hoàn tất sau Bước 7</span>
+        </div>
+    </div>
+
+    <!-- ACTIVE STAFF ACTION & PAYROLL CARD (KHI BẤM VÀO NHÂN VIÊN TRÊN 3D HOẶC DANH SÁCH) -->
+    <div id="active-staff-card" class="hidden fixed bottom-14 left-2.5 sm:left-3.5 z-30 glass-panel rounded-2xl p-3 w-[300px] sm:w-[345px] border-2 border-teal-600 shadow-2xl">
+        <div class="flex items-start justify-between gap-2 pb-2 border-b border-amber-900/20">
+            <div class="flex items-center gap-2.5">
+                <div id="staff-card-avatar" class="w-9 h-9 rounded-xl bg-teal-600 text-white font-black flex items-center justify-center text-xs shrink-0 shadow">ĐH</div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span id="staff-card-name" class="text-xs sm:text-sm font-extrabold">Đức Huy</span>
+                        <span id="staff-card-gender" class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-sky-600/20 text-sky-800 border border-sky-600/30">Nam</span>
+                        <span id="staff-card-floor" class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-teal-600/20 text-teal-800 border border-teal-600/30">Tầng 1</span>
+                    </div>
+                    <div id="staff-card-role" class="text-[10.5px] opacity-75 font-medium">Chuyên viên Chấm công • P102</div>
+                </div>
+            </div>
+            <button id="close-staff-card" class="w-6 h-6 rounded-lg bg-amber-900/15 hover:bg-rose-600 hover:text-white flex items-center justify-center transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+        </div>
+
+        <!-- Thông tin Công & Lương nhanh của nhân viên -->
+        <div class="mt-2 p-2 rounded-xl bg-emerald-500/10 border border-emerald-600/30 grid grid-cols-3 gap-1.5 text-center">
+            <div>
+                <div class="text-[9px] font-bold uppercase opacity-70">Ngày Công</div>
+                <div id="staff-card-days" class="text-xs font-mono-tech font-black text-teal-800 dark:text-teal-300">21.5/22</div>
+            </div>
+            <div>
+                <div class="text-[9px] font-bold uppercase opacity-70">Tăng Ca OT</div>
+                <div id="staff-card-ot" class="text-xs font-mono-tech font-black text-amber-700 dark:text-amber-300">8h</div>
+            </div>
+            <div>
+                <div class="text-[9px] font-bold uppercase opacity-70">Thực Lĩnh</div>
+                <div id="staff-card-net" class="text-xs font-mono-tech font-black text-emerald-700 dark:text-emerald-300">18.4tr</div>
+            </div>
+        </div>
+
+        <!-- Nút Gọi Chấm Công Lại trực tiếp trên thẻ nhân viên -->
+        <button id="staff-card-recheckin-btn" class="mt-2 w-full py-1.5 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] flex items-center justify-center gap-1.5 shadow transition">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Gọi Nhân Viên Này Ra Chấm Công Lại (+0.5 Công)</span>
+        </button>
+
+        <div class="mt-2">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-teal-700 mb-1">
+                Lệnh nghiệp vụ chuyên môn:
+            </div>
+            <div id="staff-card-actions" class="flex flex-col gap-1.5"></div>
+        </div>
+    </div>
+
+    <!-- LIVE INCIDENT TRACKER -->
+    <div id="incident-tracker" class="hidden fixed bottom-14 right-2.5 sm:right-3.5 z-30 glass-panel rounded-2xl p-3.5 w-[320px] sm:w-[385px] border-2 border-amber-500 shadow-2xl">
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-amber-900/20">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 live-dot shrink-0"></span>
+                <span id="inc-tracker-title" class="text-xs font-extrabold text-amber-700 truncate">Đang Mô Phỏng Sự Cố</span>
+            </div>
+            <button id="stop-incident-btn" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition shrink-0">
+                Về Nhịp Bình Thường
+            </button>
+        </div>
+        <div id="inc-tracker-steps" class="mt-2 space-y-1.5 text-[11px] max-h-44 overflow-y-auto"></div>
+        <div class="mt-2.5 pt-2 border-t border-amber-900/20 flex items-center justify-between">
+            <span class="text-[10px] opacity-75 font-semibold">Luồng cáp quang &amp; thang máy đồng bộ 3D</span>
+            <span id="inc-step-counter" class="text-[10px] font-mono-tech font-bold text-emerald-700">Bước 1/4</span>
+        </div>
+    </div>
+
+    <!-- TOP-RIGHT VIEW & CAMERA CONTROLS -->
+    <div class="hud-chrome fixed top-20 sm:top-3 right-2.5 sm:right-3.5 z-20 flex flex-col items-end gap-2">
+        <div class="glass-panel rounded-2xl p-1.5 flex flex-wrap justify-end items-center gap-1">
+            <button id="btn-focus-trada" title="Đưa góc nhìn tới Quán Trà Đá Vỉa Hè Bà Ba"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 bg-amber-600 hover:bg-amber-500 text-white shadow transition">
+                <span>Quán Trà Đá</span>
+            </button>
+            <button id="btn-toggle-bubbles" title="Ẩn/Hiện bong bóng trạng thái trên đầu nhân vật"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 bg-teal-600 text-white shadow transition">
+                <span>Nhãn NV: BẬT</span>
+            </button>
+            <button id="btn-follow-cam" title="Tự động đưa camera bám theo nhân vật đang thực hiện lệnh"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 bg-emerald-600 text-white shadow transition">
+                <span>Theo Dõi 3D: BẬT</span>
+            </button>
+            <button id="btn-explode" title="Tách khoảng cách 5 tầng theo chiều dọc"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 bg-amber-900/10 hover:bg-amber-500 hover:text-slate-950 transition">
+                <span>Bung Tầng</span>
+            </button>
+            <button id="btn-theme" title="Chuyển Ban Ngày / Chiều Tối Phố Lên Đèn"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 bg-amber-900/10 hover:bg-indigo-600 hover:text-white transition">
+                <span id="theme-label">Phố Lên Đèn</span>
+            </button>
+            <button id="btn-hide-ui" title="Ẩn toàn bộ bảng điều khiển để chiếu 3D (Phím H)"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-900/10 hover:bg-stone-800 hover:text-amber-200 transition">
+                Ẩn UI (H)
+            </button>
+            <button id="btn-reset" title="Đặt lại góc nhìn toàn cảnh Phố Việt Nam & 5 Tầng"
+                class="p-2 rounded-xl text-xs font-semibold bg-amber-900/10 hover:bg-teal-600 hover:text-white transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- BOTTOM 5-FLOOR SELECTOR BAR -->
+    <nav class="hud-chrome fixed bottom-2.5 left-1/2 -translate-x-1/2 z-20 glass-panel rounded-2xl p-1 flex items-center gap-1 max-w-[97vw] overflow-x-auto">
+        <button data-floor="all" class="floor-btn active px-3 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap transition bg-teal-600 text-white shadow">
+            Toàn Tòa Nhà (5 Tầng)
+        </button>
+        <button data-floor="1" class="floor-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap transition hover:bg-teal-500/20">T1 • Sảnh VIP &amp; FaceID</button>
+        <button data-floor="2" class="floor-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap transition hover:bg-blue-500/20">T2 • Công &amp; Ca OT</button>
+        <button data-floor="3" class="floor-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap transition hover:bg-purple-500/20">T3 • AI RAG &amp; LLM</button>
+        <button data-floor="4" class="floor-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap transition hover:bg-emerald-500/20">T4 • Lương &amp; Phúc Lợi</button>
+        <button data-floor="5" class="floor-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap transition hover:bg-amber-500/20">T5 • Cloud, BI &amp; CEO</button>
+    </nav>
+
+    <!-- MODAL QUẢN LÝ BẢNG CÔNG, LƯƠNG & GỌI CHẤM CÔNG LẠI -->
+    <div id="payroll-modal" class="hidden fixed inset-0 z-50 bg-stone-950/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
+        <div class="glass-panel rounded-3xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden border-2 border-teal-600 shadow-2xl">
+            <div class="bg-gradient-to-r from-stone-900 via-teal-950 to-stone-900 px-4 py-3 sm:px-6 sm:py-4 flex items-center justify-between border-b border-amber-400/35">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot"></span>
+                        <h2 class="text-amber-200 font-black text-sm sm:text-lg tracking-wide uppercase">
+                            Hệ Thống Quản Trị Công, Lương &amp; Điều Động Chấm Công Lại
+                        </h2>
+                    </div>
+                    <p class="text-[11px] text-stone-300 mt-0.5">
+                        Dữ liệu đồng bộ thời gian thực với Cổng FaceID P102 (Tầng 1) &amp; Động cơ Tính Lương C&amp;B P401 (Tầng 4)
+                    </p>
+                </div>
+                <button id="close-payroll-modal" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-rose-600 text-white flex items-center justify-center transition">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Thanh thống kê nhanh -->
+            <div class="px-4 py-2.5 sm:px-6 bg-amber-900/10 border-b border-amber-900/20 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                <div class="p-2 rounded-xl bg-white/60 dark:bg-slate-900/70 border border-amber-900/15">
+                    <div class="text-[10px] font-bold opacity-70 uppercase">Tổng Nhân Sự Hoạt Động</div>
+                    <div class="text-sm sm:text-base font-black text-teal-800 dark:text-teal-300">10 Nhân Sự (5 Nam • 5 Nữ)</div>
+                </div>
+                <div class="p-2 rounded-xl bg-white/60 dark:bg-slate-900/70 border border-amber-900/15">
+                    <div class="text-[10px] font-bold opacity-70 uppercase">Cần Chấm Công Bổ Sung</div>
+                    <div id="modal-stat-missing" class="text-sm sm:text-base font-black text-amber-700 dark:text-amber-300">3 Nhân viên</div>
+                </div>
+                <div class="p-2 rounded-xl bg-white/60 dark:bg-slate-900/70 border border-amber-900/15">
+                    <div class="text-[10px] font-bold opacity-70 uppercase">Tổng Quỹ Lương Thực Lĩnh</div>
+                    <div id="modal-stat-total-net" class="text-sm sm:text-base font-mono-tech font-black text-emerald-700 dark:text-emerald-300">186.450.000đ</div>
+                </div>
+                <div class="p-2 rounded-xl bg-white/60 dark:bg-slate-900/70 border border-amber-900/15 flex items-center justify-between">
+                    <div>
+                        <div class="text-[10px] font-bold opacity-70 uppercase">Kỳ Công Chuẩn</div>
+                        <div class="text-sm font-mono-tech font-black">22.0 Công / Tháng</div>
+                    </div>
+                    <button id="modal-recalc-all-btn" class="px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-[10px] font-extrabold shadow transition">
+                        Chốt Lương 3D
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bảng dữ liệu nhân sự chi tiết -->
+            <div class="p-3 sm:p-5 overflow-auto flex-1">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b-2 border-amber-900/20 text-[10.5px] uppercase font-extrabold opacity-80">
+                            <th class="py-2 px-2">Mã / Nhân Sự</th>
+                            <th class="py-2 px-2">Phòng Ban</th>
+                            <th class="py-2 px-2 text-center">Ngày Công</th>
+                            <th class="py-2 px-2 text-center">Giờ OT</th>
+                            <th class="py-2 px-2 text-right">Lương Cơ Bản</th>
+                            <th class="py-2 px-2 text-right">Phụ Cấp &amp; OT</th>
+                            <th class="py-2 px-2 text-right">Khấu Trừ BHXH/Thuế</th>
+                            <th class="py-2 px-2 text-right">Thực Lĩnh Tạm Tính</th>
+                            <th class="py-2 px-2">Trạng Thái Hôm Nay</th>
+                            <th class="py-2 px-2 text-center">Điều Động 3D</th>
+                        </tr>
+                    </thead>
+                    <tbody id="payroll-table-body" class="divide-y divide-amber-900/15 font-medium"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ROOM DETAIL DRAWER -->
+    <div id="room-drawer" class="fixed top-0 right-0 h-full w-full sm:w-[375px] z-40 glass-panel border-l border-amber-600/30 p-4 sm:p-5 flex flex-col justify-between translate-x-full transition-transform duration-300 ease-out overflow-y-auto">
+        <div>
+            <div class="flex items-start justify-between gap-2 pb-3 border-b border-amber-900/20">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span id="drawer-floor-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-600/20 text-teal-800 border border-teal-600/40">TẦNG 1 • P101</span>
+                        <span class="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
+                            <span class="w-2 h-2 rounded-full bg-emerald-600 live-dot"></span> Sẵn sàng
+                        </span>
+                    </div>
+                    <h2 id="drawer-title" class="text-base font-extrabold leading-snug">P101 • Sảnh Lễ Tân &amp; Tiếp Đón VIP</h2>
+                </div>
+                <button id="close-drawer" class="w-8 h-8 rounded-xl bg-amber-900/15 hover:bg-rose-600 hover:text-white flex items-center justify-center transition shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="mt-3 p-3 rounded-2xl bg-gradient-to-r from-stone-900 to-teal-950 text-white flex items-center gap-3 border border-amber-400/35 shadow">
+                <div id="drawer-avatar" class="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center text-sm shrink-0">P101</div>
+                <div>
+                    <div class="text-[10px] text-amber-300 font-semibold uppercase tracking-wider">Phụ trách chuyên môn</div>
+                    <div id="drawer-lead" class="font-bold text-sm">Lễ tân Lan</div>
+                    <div id="drawer-role" class="text-[11px] text-stone-300">Chuyên viên Lễ tân &amp; Tiếp đón VIP</div>
+                </div>
+            </div>
+
+            <div class="mt-3.5 space-y-2 text-xs">
+                <div class="p-2.5 rounded-xl bg-teal-500/10 border border-teal-600/25">
+                    <div class="text-[10px] font-bold uppercase text-teal-800">1. ĐẦU VÀO (INPUT)</div>
+                    <div id="drawer-input" class="mt-0.5 font-medium"></div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-violet-500/10 border border-violet-600/25">
+                    <div class="text-[10px] font-bold uppercase text-violet-800">2. AI AGENT XỬ LÝ</div>
+                    <div id="drawer-process" class="mt-0.5 font-medium"></div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-600/25">
+                    <div class="text-[10px] font-bold uppercase text-emerald-800">3. ĐẦU RA (OUTPUT)</div>
+                    <div id="drawer-output" class="mt-0.5 font-medium"></div>
+                </div>
+            </div>
+
+            <div class="mt-3.5">
+                <h3 class="text-[11px] font-bold uppercase tracking-wider opacity-75 mb-1.5">Thiết Bị &amp; Tech Stack</h3>
+                <div id="drawer-tools" class="flex flex-wrap gap-1.5"></div>
+            </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-amber-900/20 flex items-center justify-between gap-2">
+            <button id="drawer-prev-room" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-amber-900/15 hover:bg-amber-900/25 transition">&larr; Phòng trước</button>
+            <button id="drawer-next-room" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-500 text-white transition">Phòng tiếp &rarr;</button>
+        </div>
+    </div>
+
+    <!-- COLLAPSIBLE AI HR AGENT CHAT DOCK -->
+    <div id="chat-dock" class="hidden fixed bottom-14 right-2.5 sm:right-3.5 z-40 glass-panel rounded-2xl w-[94vw] sm:w-[395px] max-h-[72vh] flex flex-col overflow-hidden border-2 border-teal-600 shadow-2xl">
+        <div class="bg-gradient-to-r from-stone-900 via-teal-950 to-stone-900 px-3.5 py-2.5 flex items-center justify-between border-b border-amber-400/35">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-black text-xs shadow">AI</div>
+                <div>
+                    <div class="text-xs font-extrabold text-amber-200 flex items-center gap-1.5">
+                        <span>Trợ Lý AI HR Agent</span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+                    </div>
+                    <p class="text-[10px] text-stone-300">Hỏi công, lương, OT hoặc ra lệnh 3D trực tiếp!</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1">
+                <button id="btn-minimize-chat" title="Thu gọn cửa sổ chat" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                </button>
+                <button id="btn-close-chat" title="Đóng chat" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-rose-600 text-white flex items-center justify-center transition">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="chat-body" class="flex flex-col flex-1 overflow-hidden">
+            <div id="chat-messages" class="p-3 flex-1 overflow-y-auto space-y-2.5 text-xs chat-selectable max-h-[34vh]">
+                <div class="flex items-start gap-2">
+                    <div class="w-6 h-6 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center font-black text-[10px] shrink-0 mt-0.5">AI</div>
+                    <div class="p-2.5 rounded-2xl rounded-tl-none bg-stone-800 text-amber-50 leading-relaxed max-w-[88%]">
+                        Xin chào! Bạn có thể hỏi về <strong>lương tăng ca OT 150%/200%/300%, chế độ thai sản, Thuế TNCN, BHXH 10.5%</strong> hoặc gõ lệnh như <em>"Cho nhân viên tan làm"</em>, <em>"Gọi Đức Huy ra chấm công lại"</em> để điều khiển ngay 3D!
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-3 py-1.5 bg-amber-900/10 border-t border-amber-900/20">
+                <div class="flex flex-wrap gap-1">
+                    <button class="preset-q px-2 py-1 rounded-lg text-[10px] font-semibold bg-emerald-600/15 hover:bg-emerald-600 text-emerald-900 hover:text-white border border-emerald-600/30 transition text-left">
+                        Lương 20tr, tăng ca 12h ngày lễ 300% nhận bao nhiêu?
+                    </button>
+                    <button class="preset-q px-2 py-1 rounded-lg text-[10px] font-semibold bg-orange-600/15 hover:bg-orange-600 text-orange-900 hover:text-white border border-orange-600/30 transition text-left">
+                        Cho toàn bộ nhân viên tan làm chấm công ra về
+                    </button>
+                    <button class="preset-q px-2 py-1 rounded-lg text-[10px] font-semibold bg-teal-600/15 hover:bg-teal-600 text-teal-900 hover:text-white border border-teal-600/30 transition text-left">
+                        Gọi Đức Huy ra cổng FaceID chấm công lại
+                    </button>
+                </div>
+            </div>
+
+            <form id="chat-form" class="p-2.5 border-t border-amber-900/20 flex items-center gap-1.5">
+                <input id="chat-input" type="text" placeholder="Nhập câu hỏi HR hoặc lệnh điều khiển 3D..."
+                    class="flex-1 px-3 py-2 rounded-xl text-xs bg-stone-900 text-amber-50 border border-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                <button id="chat-submit-btn" type="submit" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs transition shrink-0">Gửi</button>
+            </form>
+        </div>
+    </div>
+
+        <script src="js/script.js"></script>
+</body>
+</html>
